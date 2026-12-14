@@ -97,6 +97,31 @@ def load_content():
                 "swot":{"strengths":[],"weaknesses":[],"opportunities":[],"threats":[]}}
 
 
+def build_spread(research):
+    """從 research.json SPEC 價格區間自動計算買進(區間低)/賣出(區間高)差價排行榜資料。
+    數量欄位：站內無即時在售量，qty 預留給 prices_qty.json 維護，缺值顯示 —。"""
+    import re as _re, os as _os
+    qty={}
+    if _os.path.exists("prices_qty.json"):
+        try: qty=json.load(open("prices_qty.json",encoding="utf-8"))
+        except Exception: qty={}
+    items=[]
+    spec=(research or {}).get("spec",{})
+    def add(name,cat,price):
+        m=_re.search(r"NT\$\s*([0-9,]+)\s*[–\-]\s*([0-9,]+)",price or "")
+        if not m: return
+        lo=int(m.group(1).replace(",","")); hi=int(m.group(2).replace(",",""))
+        items.append({"name":name,"cat":cat,"buy":lo,"sell":hi,"spread":hi-lo,
+                      "rate":round((hi-lo)/lo*100,1) if lo else 0,"qty":qty.get(name)})
+    for b in spec.get("boards",[]): add((b.get("brand","")+" "+b.get("model","")).strip(),"主機板",b.get("price"))
+    for c in spec.get("cpus",[]): add(c.get("model",""),"CPU",c.get("price"))
+    for g in spec.get("related",[]):
+        cat=(g.get("category") or {}).get("zh","相關零件")
+        for it in g.get("items",[]): add(it.get("model",""),cat,it.get("price"))
+    items.sort(key=lambda x:-x["spread"])
+    return items
+
+
 def build_html():
     c = load_content()
     try:
@@ -116,6 +141,7 @@ def build_html():
         "consult":consult,
         "research":research,
         "date":datetime.date.today().isoformat(),
+        "spread":build_spread(research),
     }
     return HTML_TEMPLATE.replace("/*__APP_DATA__*/", json.dumps(app, ensure_ascii=False))
 
@@ -305,6 +331,10 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
  #printArea table{width:100%;border-collapse:collapse;font-size:12pt}
  #printArea th,#printArea td{border:1px solid #333;padding:6px 8px}
 }
+#nav{position:sticky;top:0;z-index:50;background:var(--bg);padding:6px 0;overflow-x:auto;white-space:nowrap}
+#spreadTbl th,#spreadTbl td{white-space:nowrap;padding:10px 8px}
+#spreadTbl tbody tr:nth-child(-n+3) td:first-child{font-weight:700;color:var(--accent)}
+@media(max-width:640px){#spreadTbl{font-size:14px}}
 </style>
 </head>
 <body>
@@ -330,6 +360,7 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
  </div>
  <nav id="nav">
   <button data-v="find" class="on" data-zh="🔎 詢價比價" data-en="🔎 Compare">🔎 詢價比價</button>
+  <button data-v="spread" data-zh="💰 高差價排行" data-en="💰 Top Spreads">💰 高差價排行</button>
   <button data-v="sellers" data-zh="✅ 高評價賣家" data-en="✅ Top-rated">✅ 高評價賣家</button>
   <button data-v="compat" data-zh="🧩 規格相容" data-en="🧩 Compatibility">🧩 規格相容</button>
   <button data-v="photo" data-zh="📷 拍照找件" data-en="📷 Photo ID">📷 拍照找件</button>
@@ -366,6 +397,19 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
   <div class="card panel"><ol id="rules"></ol></div>
   <h2 data-i18n="hTpl">📝 詢價範本</h2>
   <div class="card tpl"><button class="copy" id="copyBtn" data-i18n="copy">複製</button><pre id="tpl"></pre></div>
+ </section>
+
+ <!-- 高差價排行榜 -->
+ <section class="view" id="spread">
+  <h2>💰 買進／賣出高差價排行榜（自動計算）</h2>
+  <div class="note">買進價＝站內 SPEC 二手行情區間低點、賣出價＝區間高點，差價與差價率由前端即時計算排序；資料隨每日自動重建更新（資料日期 <span id="spreadDate"></span>）。數量為維護資料檔 prices_qty.json 的在售量，未維護顯示「—」。實際成交價以各平台即時頁面為準。</div>
+  <div class="chips" role="group" aria-label="排序方式">
+   <button class="chip on" id="sortSpread" style="min-height:44px">依差價排序</button>
+   <button class="chip" id="sortRate" style="min-height:44px">依差價率排序</button>
+   <input id="spreadKw" type="search" placeholder="搜尋產品…" style="min-height:44px;flex:1;min-width:140px">
+  </div>
+  <div class="tblscroll"><table class="tbl" id="spreadTbl" aria-label="高差價排行榜"></table></div>
+  <div class="note" id="spreadNote"></div>
  </section>
 
  <!-- 高評價賣家 -->
@@ -589,7 +633,7 @@ $("#lineFile").addEventListener("change",e=>{
 });
 
 /* ---------- 精選賣家 ---------- */
-function renderSellers(){
+function renderSellers(){renderSpread();
  const h=$("#sellerList");h.innerHTML="";
  APP.trusted.forEach(s=>{
   const d=document.createElement("div");d.className="card scard";
@@ -601,6 +645,30 @@ function renderSellers(){
   '<div class="card" style="margin-bottom:12px"><b>'+esc(t.title)+'</b><div class="muted" style="margin:2px 0 8px">'+esc(t.desc)+'</div>'+
   '<div class="imgwrap"><a href="'+t.img+'" target="_blank" rel="noopener"><img src="'+t.img+'" alt="'+esc(t.title)+'" loading="lazy"></a></div></div>').join("");
 }
+
+
+/* ---------- 高差價排行榜（動態計算） ---------- */
+let spreadMode="spread";
+function renderSpread(){
+ const kw=(document.querySelector("#spreadKw")?.value||"").toLowerCase();
+ let rows=(APP.spread||[]).filter(r=>!kw||r.name.toLowerCase().includes(kw)||r.cat.includes(kw));
+ rows=rows.slice().sort((a,b)=>spreadMode==="rate"?b.rate-a.rate:b.spread-a.spread).slice(0,10);
+ const fmt=n=>"NT$"+n.toLocaleString();
+ document.querySelector("#spreadDate").textContent=APP.date||"";
+ document.querySelector("#spreadTbl").innerHTML=
+  "<thead><tr><th>#</th><th>產品</th><th>類別</th><th>買進價</th><th>賣出價</th><th>差價</th><th>差價率</th><th>數量</th><th>比價</th></tr></thead><tbody>"+
+  rows.map((r,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(r.name)+"</b></td><td>"+esc(r.cat)+"</td><td>"+fmt(r.buy)+"</td><td>"+fmt(r.sell)+"</td><td><b>"+fmt(r.spread)+"</b></td><td>"+r.rate+"%</td><td>"+(r.qty==null?"—":r.qty)+"</td>"+
+   '<td><a target="_blank" rel="noopener" href="https://www.ruten.com.tw/find/?q='+encodeURIComponent(r.name)+'">露天</a></td></tr>').join("")+"</tbody>";
+ document.querySelector("#spreadNote").textContent="共 "+(APP.spread||[]).length+" 項產品參與計算，顯示前 "+rows.length+" 名。";
+}
+document.addEventListener("click",e=>{
+ if(e.target.id==="sortSpread"||e.target.id==="sortRate"){
+  spreadMode=e.target.id==="sortRate"?"rate":"spread";
+  document.querySelector("#sortSpread").classList.toggle("on",spreadMode==="spread");
+  document.querySelector("#sortRate").classList.toggle("on",spreadMode==="rate");
+  renderSpread();
+ }});
+document.addEventListener("input",e=>{if(e.target.id==="spreadKw")renderSpread();});
 
 /* ---------- 規格相容 ---------- */
 function classifyBoard(b){const c=(b.chipset||"")+" "+(b.model||"");
