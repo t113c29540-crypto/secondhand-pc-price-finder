@@ -140,7 +140,7 @@ def build_html():
         "fiveForces":c["fiveForces"]["forces"],"bmc":c["bmc"]["blocks"],"swot":c["swot"],
         "consult":consult,
         "research":research,
-        "date":datetime.date.today().isoformat(),
+        "date":datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date().isoformat(),
         "spread":build_spread(research),
     }
     return HTML_TEMPLATE.replace("/*__APP_DATA__*/", json.dumps(app, ensure_ascii=False))
@@ -335,6 +335,55 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
 #spreadTbl th,#spreadTbl td{white-space:nowrap;padding:10px 8px}
 #spreadTbl tbody tr:nth-child(-n+3) td:first-child{font-weight:700;color:var(--accent)}
 @media(max-width:640px){#spreadTbl{font-size:14px}}
+
+/* ---- v7:交易平台 UI/UX ---- */
+:root{--sub:#47513e;--buy:#166534;--sell:#9a3412}
+[data-theme="dark"]{--sub:#b9c4d6;--buy:#4ade80;--sell:#fdba74}
+html,body{overflow-x:clip}
+.wrap{padding-bottom:96px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(252px,100%),1fr))}
+input[type=search]{padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:1rem;min-height:48px}
+input::placeholder{color:var(--sub);opacity:1}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin:6px 0 12px}
+.hero h1{font-size:1.35rem;margin:0 0 4px;line-height:1.35}
+.hero p{margin:0;color:var(--sub);font-size:.92rem}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpi{background:var(--chip);border-radius:12px;padding:10px;text-align:center;min-width:0}
+.kpi b{display:block;font-size:1.15rem;color:var(--accent);overflow-wrap:anywhere}
+.kpi span{font-size:.78rem;color:var(--sub);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.84rem;line-height:1.5}
+.step b{display:block;color:var(--accent);font-size:.95rem}
+@media(max-width:640px){.steps{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+.mktbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.mktbar input{flex:1 1 180px}
+.mktbar select{width:auto;flex:0 1 180px;min-height:48px}
+.mktgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;margin-top:10px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0}
+.mtop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mname{font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.fav{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--sub);font-size:1.15rem;cursor:pointer}
+.fav.on{color:#b45309;border-color:#b45309}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pricebox{border-radius:12px;padding:9px 11px;background:var(--chip)}
+.pricebox span{display:block;font-size:.76rem;font-weight:800;color:var(--sub)}
+.pricebox b{font-size:1.12rem}
+.pricebox.buy b{color:var(--buy)}.pricebox.sell b{color:var(--sell)}
+.spreadline{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.bar{height:9px;border-radius:99px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent2);border-radius:99px}
+.mactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.mactions button,.mactions a{min-height:48px;border-radius:11px;font-weight:800;font-size:.92rem;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;padding:8px;text-align:center}
+.mactions.primary{border:0;background:var(--accent);color:#fff}
+.mactions.ghost{border:1px solid var(--line);background:var(--card);color:var(--accent)}
+#bottombar{display:none}
+@media(max-width:760px){
+#bottombar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#bottombar button{border:0;background:transparent;color:var(--sub);font-weight:800;font-size:.78rem;min-height:52px;border-radius:10px;cursor:pointer}
+#bottombar button.on{background:var(--accent);color:#fff}
+#stickyGo{bottom:78px}
+}
 </style>
 </head>
 <body>
@@ -360,7 +409,7 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
  </div>
  <nav id="nav">
   <button data-v="find" class="on" data-zh="🔎 詢價比價" data-en="🔎 Compare">🔎 詢價比價</button>
-  <button data-v="spread" data-zh="💰 高差價排行" data-en="💰 Top Spreads">💰 高差價排行</button>
+  <button data-v="spread" data-zh="🏪 交易大廳" data-en="🏪 Market">🏪 交易大廳</button>
   <button data-v="sellers" data-zh="✅ 高評價賣家" data-en="✅ Top-rated">✅ 高評價賣家</button>
   <button data-v="compat" data-zh="🧩 規格相容" data-en="🧩 Compatibility">🧩 規格相容</button>
   <button data-v="photo" data-zh="📷 拍照找件" data-en="📷 Photo ID">📷 拍照找件</button>
@@ -372,13 +421,28 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
 
  <!-- 詢價 -->
  <section class="view on" id="find">
+<div class="hero">
+<h1>二手零件，先看行情再下單</h1>
+<p>站內 SPEC 行情區間幫你判斷買價／賣價是否合理，再去各平台真實搜尋。站內不爬價、不收款、不代交易。</p>
+<div class="kpis">
+<div class="kpi"><b id="kpiItems">—</b><span>行情品項</span></div>
+<div class="kpi"><b id="kpiSpread">—</b><span>最高差價</span></div>
+<div class="kpi"><b id="kpiDate">—</b><span>資料日期</span></div>
+</div>
+</div>
   <div class="searchrow">
    <input id="kw" type="search" data-i18n-ph="kwPh" placeholder="輸入型號或品名，例：i7-6700、H110M-K D3、MacBook Pro" autocomplete="off">
    <button class="btn" id="goAll" data-i18n="goAll">一鍵全開</button>
   </div>
   <div class="chips" id="cats"></div>
   <div class="chips" id="chips"></div>
-  <div class="filters">
+  <div class="steps" aria-label="交易流程">
+<div class="step"><b>1 查行情</b>交易大廳看買進／賣出參考區間</div>
+<div class="step"><b>2 比平台</b>輸入型號，一鍵開各平台搜尋</div>
+<div class="step"><b>3 複製詢價</b>貼給賣家確認規格、現貨、成交價</div>
+<div class="step"><b>4 貨到驗機</b>貨到付款，開機點亮再付，不對拒收</div>
+</div>
+<div class="filters">
    <div class="filt on" data-region="all" data-i18n="fAll">全部</div>
    <div class="filt" data-region="tw" data-i18n="fTw">🇹🇼 台灣平台</div>
    <div class="filt" data-region="intl" data-i18n="fIntl">🌐 國際／整新</div>
@@ -399,18 +463,24 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
   <div class="card tpl"><button class="copy" id="copyBtn" data-i18n="copy">複製</button><pre id="tpl"></pre></div>
  </section>
 
- <!-- 高差價排行榜 -->
- <section class="view" id="spread">
-  <h2>💰 買進／賣出高差價排行榜（自動計算）</h2>
-  <div class="note">買進價＝站內 SPEC 二手行情區間低點、賣出價＝區間高點，差價與差價率由前端即時計算排序；資料隨每日自動重建更新（資料日期 <span id="spreadDate"></span>）。數量為維護資料檔 prices_qty.json 的在售量，未維護顯示「—」。實際成交價以各平台即時頁面為準。</div>
-  <div class="chips" role="group" aria-label="排序方式">
-   <button class="chip on" id="sortSpread" style="min-height:44px">依差價排序</button>
-   <button class="chip" id="sortRate" style="min-height:44px">依差價率排序</button>
-   <input id="spreadKw" type="search" placeholder="搜尋產品…" style="min-height:44px;flex:1;min-width:140px">
-  </div>
-  <div class="tblscroll"><table class="tbl" id="spreadTbl" aria-label="高差價排行榜"></table></div>
-  <div class="note" id="spreadNote"></div>
- </section>
+ <!-- 交易大廳 -->
+<section class="view" id="spread">
+<h2>🏪 交易大廳｜買進／賣出行情</h2>
+<div class="note">買進參考＝站內 SPEC 二手行情區間低點，賣出參考＝區間高點；差價是區間寬度，不是保證獲利。行情為人工彙整（2026/6 實查），非即時爬價，實際成交以各平台頁面為準。數量未維護顯示「—」。資料日期 <span id="spreadDate"></span>。</div>
+<div class="mktbar">
+<input id="spreadKw" type="search" placeholder="搜尋型號，例：i7-6700、H110M" aria-label="搜尋產品">
+<select id="spreadSort" aria-label="排序方式">
+<option value="spread">差價高 → 低</option>
+<option value="rate">差價率 高 → 低</option>
+<option value="buyAsc">買進參考 低 → 高</option>
+<option value="sellDesc">賣出參考 高 → 低</option>
+</select>
+<button class="chip" id="favOnly" aria-pressed="false">★ 只看收藏</button>
+</div>
+<div class="chips" id="spreadCats" role="group" aria-label="類別篩選"></div>
+<div class="mktgrid" id="spreadCards"></div>
+<div class="note" id="spreadNote"></div>
+</section>
 
  <!-- 高評價賣家 -->
  <section class="view" id="sellers">
@@ -549,6 +619,13 @@ button,.btn,.chip,.filt,nav button{min-height:44px}
  <footer id="foot"></footer>
 </div>
 
+<div id="bottombar" aria-label="主要功能">
+<button data-v="find" class="on">🔎<br>比價</button>
+<button data-v="spread">🏪<br>交易</button>
+<button data-v="sellers">✅<br>賣家</button>
+<button data-v="compat">🧩<br>相容</button>
+<button data-v="faq">💬<br>客服</button>
+</div>
 <script src="libs/pptxgen.bundle.js"></script>
 <script src="libs/xlsx.full.min.js"></script>
 <script>
@@ -577,11 +654,14 @@ $("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="da
 (function(){let t;try{t=localStorage.getItem("pcf-theme")}catch(e){}; if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"; setTheme(t);})();
 
 /* ---------- nav ---------- */
-$$("#nav button").forEach(b=>b.onclick=()=>{
- $$("#nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
- $$(".view").forEach(v=>v.classList.remove("on"));$("#"+b.dataset.v).classList.add("on");
- window.scrollTo(0,0);
-});
+function showView(v){
+$$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+$$("#bottombar button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));
+window.scrollTo(0,0);
+}
+$$("#nav button").forEach(b=>b.onclick=()=>showView(b.dataset.v));
+$$("#bottombar button").forEach(b=>b.onclick=()=>showView(b.dataset.v));
 
 /* ---------- 詢價 ---------- */
 const kwOf=()=>$("#kw").value.trim();
@@ -647,28 +727,70 @@ function renderSellers(){renderSpread();
 }
 
 
-/* ---------- 高差價排行榜（動態計算） ---------- */
-let spreadMode="spread";
-function renderSpread(){
- const kw=(document.querySelector("#spreadKw")?.value||"").toLowerCase();
- let rows=(APP.spread||[]).filter(r=>!kw||r.name.toLowerCase().includes(kw)||r.cat.includes(kw));
- rows=rows.slice().sort((a,b)=>spreadMode==="rate"?b.rate-a.rate:b.spread-a.spread).slice(0,10);
- const fmt=n=>"NT$"+n.toLocaleString();
- document.querySelector("#spreadDate").textContent=APP.date||"";
- document.querySelector("#spreadTbl").innerHTML=
-  "<thead><tr><th>#</th><th>產品</th><th>類別</th><th>買進價</th><th>賣出價</th><th>差價</th><th>差價率</th><th>數量</th><th>比價</th></tr></thead><tbody>"+
-  rows.map((r,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+esc(r.name)+"</b></td><td>"+esc(r.cat)+"</td><td>"+fmt(r.buy)+"</td><td>"+fmt(r.sell)+"</td><td><b>"+fmt(r.spread)+"</b></td><td>"+r.rate+"%</td><td>"+(r.qty==null?"—":r.qty)+"</td>"+
-   '<td><a target="_blank" rel="noopener" href="https://www.ruten.com.tw/find/?q='+encodeURIComponent(r.name)+'">露天</a></td></tr>').join("")+"</tbody>";
- document.querySelector("#spreadNote").textContent="共 "+(APP.spread||[]).length+" 項產品參與計算，顯示前 "+rows.length+" 名。";
+/* ---------- 交易大廳（行情卡片） ---------- */
+let spreadCat="全部",favOnly=false;
+const favSet=()=>{try{return new Set(JSON.parse(localStorage.getItem("pcf-fav")||"[]"))}catch(e){return new Set()}};
+const saveFav=set=>{try{localStorage.setItem("pcf-fav",JSON.stringify([...set]))}catch(e){}};
+const cleanName=n=>(n||"").replace(/]*】/g,"").replace(/\([^)]*\)/g,"").trim();
+async function copyText(t,btn){
+try{await navigator.clipboard.writeText(t);}
+catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+if(btn){const o=btn.textContent;btn.textContent="✅ 已複製";setTimeout(()=>btn.textContent=o,1600);}
 }
-document.addEventListener("click",e=>{
- if(e.target.id==="sortSpread"||e.target.id==="sortRate"){
-  spreadMode=e.target.id==="sortRate"?"rate":"spread";
-  document.querySelector("#sortSpread").classList.toggle("on",spreadMode==="spread");
-  document.querySelector("#sortRate").classList.toggle("on",spreadMode==="rate");
-  renderSpread();
- }});
+function inquiryText(r){
+return "您好，想跟您確認「"+cleanName(r.name)+"」，確認後馬上下單：\n"+
+"1. 規格是否正確？（腳位／記憶體版本／型號）\n"+
+"2. 目前有現貨嗎？全新還是二手拆機？二手有測試過、正常開機點亮嗎？\n"+
+"3. 我查到的二手行情約 NT$"+r.buy.toLocaleString()+"–"+r.sell.toLocaleString()+"，頁面標價就是最終成交價嗎？含運、貨到付款一共多少？\n"+
+"4. 有保固／七天測試良品嗎？收到不能用可否退換？\n麻煩確認後再請您保留現貨，謝謝！";
+}
+function renderSpread(){
+const kw=($("#spreadKw")?.value||"").toLowerCase();
+const sort=$("#spreadSort")?.value||"spread";
+const favs=favSet();
+const cats=["全部",...new Set((APP.spread||[]).map(r=>r.cat))];
+$("#spreadCats").innerHTML=cats.map(c=>'<button class="chip'+(c===spreadCat?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");
+$$("#spreadCats .chip").forEach(b=>b.onclick=()=>{spreadCat=b.dataset.cat;renderSpread();});
+let rows=(APP.spread||[]).filter(r=>
+(spreadCat==="全部"||r.cat===spreadCat)&&
+(!favOnly||favs.has(r.name))&&
+(!kw||r.name.toLowerCase().includes(kw)||r.cat.toLowerCase().includes(kw)));
+const sorters={spread:(a,b)=>b.spread-a.spread,rate:(a,b)=>b.rate-a.rate,
+buyAsc:(a,b)=>a.buy-b.buy,sellDesc:(a,b)=>b.sell-a.sell};
+rows=rows.slice().sort(sorters[sort]||sorters.spread);
+const fmt=n=>"NT$"+n.toLocaleString();
+const maxSpread=Math.max(1,...(APP.spread||[]).map(r=>r.spread));
+$("#spreadDate").textContent=APP.date||"";
+$("#kpiItems").textContent=(APP.spread||[]).length+" 項";
+$("#kpiSpread").textContent=fmt(maxSpread);
+$("#kpiDate").textContent=(APP.date||"").slice(5)||"—";
+$("#spreadCards").innerHTML=rows.length?rows.map((r,i)=>{
+const fav=favs.has(r.name);
+return '<article class="mcard"><div class="mtop"><div><div class="mname">'+esc(cleanName(r.name))+'</div>'+
+'<span class="tag type">'+esc(r.cat)+'</span> <span class="muted">數量 '+(r.qty==null?"—":r.qty)+'</span></div>'+
+'<button class="fav'+(fav?" on":"")+'" data-fav="'+esc(r.name)+'" aria-label="收藏" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button></div>'+
+'<div class="prices"><div class="pricebox buy"><span>買進參考（區間低）</span><b>'+fmt(r.buy)+'</b></div>'+
+'<div class="pricebox sell"><span>賣出參考（區間高）</span><b>'+fmt(r.sell)+'</b></div></div>'+
+'<div class="spreadline"><span>差價 '+fmt(r.spread)+'</span><span>'+r.rate+'%</span></div>'+
+'<div class="bar" aria-hidden="true"><i style="width:'+Math.round(r.spread/maxSpread*100)+'%"></i></div>'+
+'<div class="mactions"><button class="primary" data-copy="'+i+'">📋 複製詢價文案</button>'+
+'<button class="ghost" data-compare="'+esc(cleanName(r.name))+'">🔎 去平台比價</button>'+
+'<a class="ghost" target="_blank" rel="noopener" href="https://www.ruten.com.tw/find/?q='+encodeURIComponent(cleanName(r.name))+'">露天搜尋 →</a>'+
+'<a class="ghost" target="_blank" rel="noopener" href="https://shopee.tw/search?keyword='+encodeURIComponent(cleanName(r.name))+'">蝦皮搜尋 →</a></div></article>';
+}).join(""):'<div class="note">沒有符合的品項，換個關鍵字或類別試試。</div>';
+$$("#spreadCards [data-copy]").forEach(b=>b.onclick=()=>copyText(inquiryText(rows[+b.dataset.copy]),b));
+$$("#spreadCards [data-compare]").forEach(b=>b.onclick=()=>{setKw(b.dataset.compare);showView("find");});
+$$("#spreadCards [data-fav]").forEach(b=>b.onclick=()=>{
+const set=favSet();set.has(b.dataset.fav)?set.delete(b.dataset.fav):set.add(b.dataset.fav);
+saveFav(set);renderSpread();});
+$("#spreadNote").textContent="顯示 "+rows.length+" / "+(APP.spread||[]).length+" 項。差價＝行情區間寬度，僅供議價參考，不保證成交或獲利；下單前請用詢價文案向賣家確認規格、現貨與最終成交價。";
+}
 document.addEventListener("input",e=>{if(e.target.id==="spreadKw")renderSpread();});
+document.addEventListener("change",e=>{if(e.target.id==="spreadSort")renderSpread();});
+document.addEventListener("click",e=>{
+if(e.target.id==="favOnly"){favOnly=!favOnly;
+e.target.classList.toggle("on",favOnly);e.target.setAttribute("aria-pressed",favOnly);renderSpread();}
+});
 
 /* ---------- 規格相容 ---------- */
 function classifyBoard(b){const c=(b.chipset||"")+" "+(b.model||"");
