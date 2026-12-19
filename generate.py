@@ -384,9 +384,14 @@ input::placeholder{color:var(--sub);opacity:1}
 #bottombar button.on{background:var(--accent);color:#fff}
 #stickyGo{bottom:78px}
 }
+.modebar{display:flex;gap:8px;margin:4px 0 8px}.modebar button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--sub);font-weight:800;cursor:pointer}
+.modebar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body[data-mode="consumer"] nav button[data-v="biz"],body[data-mode="consumer"] nav button[data-v="consult"]{display:none}
+.linebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media(max-width:640px){.modebar button{font-size:.92rem}}
 </style>
 </head>
-<body>
+<body data-mode="consumer">
 <div class="wrap">
  <header>
   <div class="brand"><span data-i18n="brand">🖥️ 二手電腦詢價系統</span><small data-i18n="brandSub">全球前10大平台比價・相容查詢・防詐客服</small></div>
@@ -407,6 +412,10 @@ input::placeholder{color:var(--sub);opacity:1}
   </div>
   <div class="note" id="aiStatus"></div>
  </div>
+ <div class="modebar" role="group" aria-label="模式切換">
+  <button data-mode-btn="consumer" class="on" aria-pressed="true">🛒 消費者／收購商模式</button>
+  <button data-mode-btn="biz" aria-pressed="false">📊 商業提案／評審模式</button>
+ </div>
  <nav id="nav">
   <button data-v="find" class="on" data-zh="🔎 詢價比價" data-en="🔎 Compare">🔎 詢價比價</button>
   <button data-v="spread" data-zh="🏪 交易大廳" data-en="🏪 Market">🏪 交易大廳</button>
@@ -425,9 +434,9 @@ input::placeholder{color:var(--sub);opacity:1}
 <h1>二手零件，先看行情再下單</h1>
 <p>站內 SPEC 行情區間幫你判斷買價／賣價是否合理，再去各平台真實搜尋。站內不爬價、不收款、不代交易。</p>
 <div class="kpis">
-<div class="kpi"><b id="kpiItems">—</b><span>行情品項</span></div>
-<div class="kpi"><b id="kpiSpread">—</b><span>最高差價</span></div>
-<div class="kpi"><b id="kpiDate">—</b><span>資料日期</span></div>
+<div class="kpi"><b id="stat-total-items">—</b><span>行情品項</span></div>
+<div class="kpi"><b id="stat-max-spread">—</b><span>最高差價</span></div>
+<div class="kpi"><b id="stat-last-updated">—</b><span>資料日期</span></div>
 </div>
 </div>
   <div class="searchrow">
@@ -442,6 +451,8 @@ input::placeholder{color:var(--sub);opacity:1}
 <div class="step"><b>3 複製詢價</b>貼給賣家確認規格、現貨、成交價</div>
 <div class="step"><b>4 貨到驗機</b>貨到付款，開機點亮再付，不對拒收</div>
 </div>
+<div class="card linebox"><div><b>💬 官方 LINE 快速估價</b><div class="muted">官方 LINE 帳號待設定，不提供未驗證連結；先複製估價文案，貼給賣家或日後官方帳號。</div></div>
+<button class="btn" id="lineCopy" style="min-height:44px">📋 複製估價文案</button></div>
 <div class="filters">
    <div class="filt on" data-region="all" data-i18n="fAll">全部</div>
    <div class="filt" data-region="tw" data-i18n="fTw">🇹🇼 台灣平台</div>
@@ -466,7 +477,7 @@ input::placeholder{color:var(--sub);opacity:1}
  <!-- 交易大廳 -->
 <section class="view" id="spread">
 <h2>🏪 交易大廳｜買進／賣出行情</h2>
-<div class="note">買進參考＝站內 SPEC 二手行情區間低點，賣出參考＝區間高點；差價是區間寬度，不是保證獲利。行情為人工彙整（2026/6 實查），非即時爬價，實際成交以各平台頁面為準。數量未維護顯示「—」。資料日期 <span id="spreadDate"></span>。</div>
+<div class="note">買進參考＝站內 SPEC 二手行情區間低點，賣出參考＝區間高點；差價是區間寬度，不是保證獲利。行情為人工彙整（原 SPEC 2026/6 實查＋2026/12 CPU/GPU 行情彙整），非即時爬價，實際成交以各平台頁面為準。數量未維護顯示「—」。資料日期 <span id="spreadDate"></span>。</div>
 <div class="mktbar">
 <input id="spreadKw" type="search" placeholder="搜尋型號，例：i7-6700、H110M" aria-label="搜尋產品">
 <select id="spreadSort" aria-label="排序方式">
@@ -498,7 +509,7 @@ input::placeholder{color:var(--sub);opacity:1}
    <label class="fld" data-i18n="lCpu">CPU 處理器</label><select id="cCpu"></select>
    <label class="fld" data-i18n="lBoard">主機板</label><select id="cBoard"></select>
    <label class="fld" data-i18n="lRam">記憶體類型</label>
-   <select id="cRam"><option value="" data-i18n="ramNone">（先不選）</option><option>DDR3</option><option>DDR3L</option><option>DDR4</option></select>
+   <select id="cRam"><option value="" data-i18n="ramNone">（先不選）</option><option>DDR3</option><option>DDR3L</option><option>DDR4</option><option>DDR5</option></select>
    <button class="btn" id="cGo" style="margin-top:12px;width:100%" data-i18n="checkCompat">檢查相容性</button>
    <div id="cResult"></div>
   </div>
@@ -555,6 +566,27 @@ input::placeholder{color:var(--sub);opacity:1}
   <h2 data-i18n="hSwot">🎯 SWOT 分析</h2>
   <div class="zoomrow"><span data-i18n="zoomLbl">縮放</span><input type="range" id="swotZoom" min="50" max="150" value="100" step="10"><span id="swotZoomVal">100%</span></div>
   <div id="swotWrap"><div class="swot" id="swot"></div></div>
+
+  <h2>💰 三大獲利引擎（預估，非保證）</h2>
+  <div class="card panel"><p class="muted">以下為商業提案情境預估，不是營收或獲利保證；實際結果取決於收購量、整新良率、保固成本與會員轉換。</p>
+  <ol>
+  <li><b>自營整新機 C2B 收購與直售</b>：站內估價收購、檢測整新、90 天保固後售出；情境假設單台淨利 NT$3,500–5,000、首年目標月銷 25 台。</li>
+  <li><b>B 端 SaaS 專業會員</b>：NT$399/月情境定價，解鎖批次抓型號、報價單匯出等工具；300 位付費會員為情境目標。</li>
+  <li><b>認證商家導流與聯盟分潤</b>：實名認證賣家白名單與電商聯盟分潤，站內不爬價、不代收款。</li></ol></div>
+  <h2>🧭 營運與法規風控 SOP（摘要）</h2>
+  <div class="card panel"><ul>
+  <li>組織與稅務：高單價交易建議有限公司；向個人收購留讓渡切結書與身分證明影本，依法申報一時貿易資料認列成本（執行前請諮詢會計師）。</li>
+  <li>定價：無進項扣抵時，含稅定價需涵蓋營業稅、金流、運費與保固準備金；規格書情境公式為收購價 ×1.35–1.4。</li>
+  <li>防贓物：核對身分、記錄序號、拒收企業資產/MDM/BIOS 鎖定設備、匯款至本人同名帳戶。</li>
+  <li>退貨防調包：易碎保固封條、鑑賞期非試用期、未登出帳號或封條破損的處理條款須事前明示。</li></ul></div>
+  <h2>🎤 90 秒提案講稿</h2>
+  <div class="card panel"><p>台灣二手 3C 市場痛點是新手怕不相容、買家怕詐騙、收購商人工比價耗時。本系統定位為輕資產、合規導流的「決策大腦與報價引擎」，不與大平台正面競爭金流；以整新機買賣、B 端 SaaS 會員與認證商家導流三引擎，讓閒置電腦找到下一個主人，讓二手交易不再是賭博。（市場規模與財務數字為提案預估，簡報前須附來源查證。）</p></div>
+  <h2>❓ 評審 Q&amp;A</h2>
+  <div class="card panel"><ol>
+  <li><b>大平台抄襲？</b>大平台靠成交抽成與廣告，不會主動告訴買家別家更便宜；護城河在 B 端真實成交底價數據飛輪與賣家白名單。</li>
+  <li><b>不爬價如何更新？</b>80/20 法則聚焦 50–80 款核心 CPU/GPU 雙週維護，加會員回報成交價的眾包校準。</li>
+  <li><b>爬蟲侵權/辨識錯誤？</b>零爬蟲、深度連結導向官方搜尋；AI 識圖標示輔助參考，下單前核對絲印型號並貨到驗機。</li>
+  <li><b>資金分配？</b>情境：40% 收購週轉、35% AI 識圖與趨勢 API、25% 校園推廣；KPI 為提案目標、非承諾。</li></ol></div>
  </section>
 
  <!-- SPEC 報價 -->
@@ -727,6 +759,22 @@ function renderSellers(){renderSpread();
 }
 
 
+const MARKET_DATA_2026_12={"lastUpdated": "2026/12", "items": [{"name": "RTX 5070 12GB GDDR7", "cat": "GPU", "buy": 14500, "sell": 18500, "spread": 4000, "rate": 27.6, "qty": null, "spec": "12GB GDDR7 / PCIe 5.0 / 建議電供 650W", "note": "2026 主流 2K 甜蜜點，保固內卡況佳（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 5060 Ti 16GB GDDR7", "cat": "GPU", "buy": 11500, "sell": 14200, "spread": 2700, "rate": 23.5, "qty": null, "spec": "16GB GDDR7 / 建議電供 600W", "note": "兼顧 2K 遊戲與本地 AI，大顯存搶手（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 5060 8GB GDDR7", "cat": "GPU", "buy": 7800, "sell": 9800, "spread": 2000, "rate": 25.6, "qty": null, "spec": "8GB GDDR7 / 建議電供 550W", "note": "1080p 入門，8GB 顯存折讓較大（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 4070 SUPER 12GB", "cat": "GPU", "buy": 12500, "sell": 16500, "spread": 4000, "rate": 32.0, "qty": null, "spec": "12GB GDDR6X / 建議電供 650W", "note": "效能媲美 RTX 5070，2K 高性價比（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 4070 12GB", "cat": "GPU", "buy": 9500, "sell": 12800, "spread": 3300, "rate": 34.7, "qty": null, "spec": "12GB GDDR6X / 200W", "note": "低功耗，舊機升級免換電供（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 4060 Ti 8GB", "cat": "GPU", "buy": 6500, "sell": 8800, "spread": 2300, "rate": 35.4, "qty": null, "spec": "8GB GDDR6 / 建議電供 550W", "note": "拆封良品與過保良品價差大（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 4060 8GB", "cat": "GPU", "buy": 5500, "sell": 7200, "spread": 1700, "rate": 30.9, "qty": null, "spec": "8GB GDDR6 / 115W", "note": "低功耗，1080p 二手整機熱門（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 3070 Ti 8GB", "cat": "GPU", "buy": 5200, "sell": 7500, "spread": 2300, "rate": 44.2, "qty": null, "spec": "8GB GDDR6X / 290W / 建議電供 750W", "note": "注意 GDDR6X 導熱墊老化與保固（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 3060 Ti 8GB", "cat": "GPU", "buy": 4000, "sell": 5800, "spread": 1800, "rate": 45.0, "qty": null, "spec": "8GB GDDR6 / 200W", "note": "嚴查礦卡與散熱片氧化（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "RTX 3060 12GB", "cat": "GPU", "buy": 3800, "sell": 5500, "spread": 1700, "rate": 44.7, "qty": null, "spec": "12GB GDDR6 / 170W", "note": "大顯存，預算型 AI 繪圖/剪輯（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Radeon RX 9070 XT 16GB", "cat": "GPU", "buy": 15000, "sell": 18800, "spread": 3800, "rate": 25.3, "qty": null, "spec": "16GB GDDR6 / RDNA 4 / 建議電供 750W", "note": "2K/4K 純遊戲性價比高（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Radeon RX 9060 XT 16GB", "cat": "GPU", "buy": 9500, "sell": 12000, "spread": 2500, "rate": 26.3, "qty": null, "spec": "16GB GDDR6 / RDNA 4 / 建議電供 600W", "note": "萬元級大顯存，流通穩定（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Core Ultra 7 265K", "cat": "CPU", "buy": 6800, "sell": 8800, "spread": 2000, "rate": 29.4, "qty": null, "spec": "20核 / LGA1851 / 僅支援 DDR5", "note": "新平台主力，能耗比改善（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Core i7-14700 / 14700F", "cat": "CPU", "buy": 7200, "sell": 9500, "spread": 2300, "rate": 31.9, "qty": null, "spec": "20核28緒 / LGA1700 / DDR4&DDR5", "note": "確認主機板 BIOS 微碼已更新（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Core i5-13600KF", "cat": "CPU", "buy": 4200, "sell": 5500, "spread": 1300, "rate": 31.0, "qty": null, "spec": "14核20緒 / LGA1700 / DDR4&DDR5", "note": "遊戲生產力均衡，可沿用 DDR4（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Core i5-14400F / 13400F", "cat": "CPU", "buy": 3200, "sell": 4500, "spread": 1300, "rate": 40.6, "qty": null, "spec": "10核16緒 / 65W / LGA1700", "note": "主流中階，搭配 4060/5060（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Core i5-12400 / 12400F", "cat": "CPU", "buy": 2400, "sell": 3500, "spread": 1100, "rate": 45.8, "qty": null, "spec": "6核12緒 / 65W / LGA1700", "note": "預算文書與入門遊戲，故障率低（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Ryzen 7 7800X3D", "cat": "CPU", "buy": 8500, "sell": 11200, "spread": 2700, "rate": 31.8, "qty": null, "spec": "8核16緒 / 96MB L3 / AM5 / 僅 DDR5", "note": "頂級電競，二手保值度高（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Ryzen 7 9700X", "cat": "CPU", "buy": 6500, "sell": 8500, "spread": 2000, "rate": 30.8, "qty": null, "spec": "8核16緒 / Zen 5 65W / AM5 / 僅 DDR5", "note": "節能高頻，散熱要求親民（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Ryzen 5 7500F", "cat": "CPU", "buy": 3000, "sell": 4150, "spread": 1150, "rate": 38.3, "qty": null, "spec": "6核12緒 / 65W / AM5 / 僅 DDR5", "note": "AM5 入門性價比，流通快（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Ryzen 7 5700X3D", "cat": "CPU", "buy": 4500, "sell": 6200, "spread": 1700, "rate": 37.8, "qty": null, "spec": "8核16緒 / 96MB L3 / AM4 / 僅 DDR4", "note": "AM4 原地升級終極選擇，需求旺（2026/12 行情彙整，非即時爬價、非保證成交）"}, {"name": "Ryzen 5 5600 / 5600X", "cat": "CPU", "buy": 1800, "sell": 2600, "spread": 800, "rate": 44.4, "qty": null, "spec": "6核12緒 / 65W / AM4 / 僅 DDR4", "note": "經典高 CP，萬元內整機必備（2026/12 行情彙整，非即時爬價、非保證成交）"}]};
+(function(){const seen=new Set((APP.spread||[]).map(r=>r.name));MARKET_DATA_2026_12.items.forEach(r=>{if(!seen.has(r.name))APP.spread.push(r);});
+const extraCpu=[["Ryzen 5 7500F","AM5","Zen 4","6核12緒","65W","DDR5"],["Ryzen 7 7800X3D","AM5","Zen 4 X3D","8核16緒","120W","DDR5"],["Ryzen 7 9700X","AM5","Zen 5","8核16緒","65W","DDR5"],["Core Ultra 7 265K","LGA1851","Arrow Lake","20核20緒","125W","DDR5"],["Core i5-14400F","LGA1700","第14代","10核16緒","65W","DDR4 / DDR5"],["Ryzen 7 5700X3D","AM4","Zen 3 X3D","8核16緒","105W","DDR4"]];
+extraCpu.forEach(a=>{if(!APP.parts.cpus.some(c=>c.model===a[0]))APP.parts.cpus.push({model:a[0],socket:a[1],gen:a[2],cores_threads:a[3],tdp:a[4],mem_support:a[5]});});
+const extraBoard=[["B650 主機板（AM5）","AM5","B650","DDR5"],["X670 主機板（AM5）","AM5","X670","DDR5"],["Z890 主機板（LGA1851）","LGA1851","Z890","DDR5"],["B860 主機板（LGA1851）","LGA1851","B860","DDR5"]];
+extraBoard.forEach(a=>{if(!APP.parts.boards.some(b=>b.model===a[0]))APP.parts.boards.push({model:a[0],socket:a[1],chipset:a[2],mem_type:a[3],mem_slots:"4",max_mem:"192GB",form_factor:"ATX/mATX"});});
+if(!APP.parts.ram.some(r=>r.type==="DDR5"))APP.parts.ram.push({type:"DDR5",voltage:"1.1V",slot:"288-pin（防呆缺口與 DDR4 不同）",note:"AM5 / LGA1851 僅支援 DDR5，不可與 DDR4 混插"});
+})();
+function updateHeaderDashboard(){const items=APP.spread||[];const maxSpread=items.reduce((m,r)=>Math.max(m,(r.sell||0)-(r.buy||0)),0);
+const t=document.getElementById("stat-total-items"),s=document.getElementById("stat-max-spread"),d=document.getElementById("stat-last-updated");
+if(t)t.textContent=items.length+" 項";if(s)s.textContent="NT$ "+maxSpread.toLocaleString();if(d)d.textContent=(APP.date||"2026/12").slice(0,7);}
+function setMode(m){document.body.dataset.mode=m;try{localStorage.setItem("pcf-mode",m)}catch(e){}
+document.querySelectorAll("[data-mode-btn]").forEach(b=>{b.classList.toggle("on",b.dataset.modeBtn===m);b.setAttribute("aria-pressed",b.dataset.modeBtn===m);});
+if(m==="consumer"&&document.querySelector("#biz.on,#consult.on"))showView("find");}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mode-btn]");if(b)setMode(b.dataset.modeBtn);
+if(e.target.id==="lineCopy"){copyText("您好，我想估價／詢問二手電腦零件：\n型號：\n規格（腳位／記憶體版本）：\n成色與保固：\n希望價格：\n（官方 LINE 待設定，先複製此文案傳給賣家）",e.target);}});
 /* ---------- 交易大廳（行情卡片） ---------- */
 let spreadCat="全部",favOnly=false;
 const favSet=()=>{try{return new Set(JSON.parse(localStorage.getItem("pcf-fav")||"[]"))}catch(e){return new Set()}};
@@ -754,20 +802,18 @@ $$("#spreadCats .chip").forEach(b=>b.onclick=()=>{spreadCat=b.dataset.cat;render
 let rows=(APP.spread||[]).filter(r=>
 (spreadCat==="全部"||r.cat===spreadCat)&&
 (!favOnly||favs.has(r.name))&&
-(!kw||r.name.toLowerCase().includes(kw)||r.cat.toLowerCase().includes(kw)));
+(!kw||(r.name+" "+r.cat+" "+(r.spec||"")+" "+(r.note||"")).toLowerCase().includes(kw)));
 const sorters={spread:(a,b)=>b.spread-a.spread,rate:(a,b)=>b.rate-a.rate,
 buyAsc:(a,b)=>a.buy-b.buy,sellDesc:(a,b)=>b.sell-a.sell};
 rows=rows.slice().sort(sorters[sort]||sorters.spread);
 const fmt=n=>"NT$"+n.toLocaleString();
 const maxSpread=Math.max(1,...(APP.spread||[]).map(r=>r.spread));
 $("#spreadDate").textContent=APP.date||"";
-$("#kpiItems").textContent=(APP.spread||[]).length+" 項";
-$("#kpiSpread").textContent=fmt(maxSpread);
-$("#kpiDate").textContent=(APP.date||"").slice(5)||"—";
+updateHeaderDashboard();
 $("#spreadCards").innerHTML=rows.length?rows.map((r,i)=>{
 const fav=favs.has(r.name);
 return '<article class="mcard"><div class="mtop"><div><div class="mname">'+esc(cleanName(r.name))+'</div>'+
-'<span class="tag type">'+esc(r.cat)+'</span> <span class="muted">數量 '+(r.qty==null?"—":r.qty)+'</span></div>'+
+'<span class="tag type">'+esc(r.cat)+'</span> <span class="muted">數量 '+(r.qty==null?"—":r.qty)+'</span>'+(r.spec?'<div class="muted">'+esc(r.spec)+'</div>':'')+(r.note?'<div class="muted">'+esc(r.note)+'</div>':'')+'</div>'+
 '<button class="fav'+(fav?" on":"")+'" data-fav="'+esc(r.name)+'" aria-label="收藏" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button></div>'+
 '<div class="prices"><div class="pricebox buy"><span>買進參考（區間低）</span><b>'+fmt(r.buy)+'</b></div>'+
 '<div class="pricebox sell"><span>賣出參考（區間高）</span><b>'+fmt(r.sell)+'</b></div></div>'+
@@ -799,13 +845,16 @@ function classifyBoard(b){const c=(b.chipset||"")+" "+(b.model||"");
  if(/B85|H81|H97|Z97|H61|B75|Q87/.test(c))return{sock:"LGA1150",gens:[4]};
  return{sock:b.socket||"",gens:[]};}
 const genNum=cpu=>{const m=(cpu.gen||"").match(/第\s*(\d+)\s*代/);return m?+m[1]:null;};
-const memFlags=s=>({d3:/DDR3/i.test(s||""),d4:/DDR4/i.test(s||"")});
+const memFlags=s=>({d3:/DDR3/i.test(s||""),d4:/DDR4/i.test(s||""),d5:/DDR5/i.test(s||"")});
 function evalCompat(cpu,board,ram){
  const reasons=[],warn=[];let ok=true;const bs=classifyBoard(board);
  if(cpu.socket&&bs.sock&&cpu.socket!==bs.sock){ok=false;reasons.push("腳位不符：CPU "+cpu.socket+"，主機板 "+bs.sock+"，針腳對不上。");}
  else{const g=genNum(cpu);if(bs.gens.length&&g&&bs.gens.indexOf(g)<0){ok=false;reasons.push("晶片組世代不符：CPU 第"+g+"代，但 "+board.chipset+" 支援第 "+bs.gens.join("/")+" 代。");}}
  const bm=memFlags(board.mem_type),cm=memFlags(cpu.mem_support);
- const kind=bm.d3&&!bm.d4?"DDR3／DDR3L":(bm.d4?"DDR4":"未知");
+ const kind=bm.d5?"DDR5":(bm.d3&&!bm.d4?"DDR3／DDR3L":(bm.d4?"DDR4":"未知"));
+ if((cpu.socket==="AM5"||cpu.socket==="LGA1851"||bs.sock==="AM5"||bs.sock==="LGA1851")&&ram&&ram!=="DDR5"){ok=false;reasons.push("⚠️ "+(cpu.socket||bs.sock)+" 平台僅支援 DDR5 記憶體，"+ram+" 插不上，請改選 DDR5。");}
+ if(ram==="DDR5"&&!bm.d5){ok=false;reasons.push("記憶體不相容：主機板吃 "+kind+"，DDR5 防呆缺口不同、插不上。");}
+ if(ram==="DDR5"&&!cm.d5){ok=false;reasons.push("CPU "+cpu.model+" 不支援 DDR5。");}
  if(ram){
   if(ram==="DDR4"&&!bm.d4){ok=false;reasons.push("記憶體不相容：主機板吃 "+kind+"，DDR4 插不上。");}
   if((ram==="DDR3"||ram==="DDR3L")&&!bm.d3){ok=false;reasons.push("記憶體不相容：主機板吃 "+kind+"，"+ram+" 插不上。");}
@@ -1261,7 +1310,7 @@ function renderConsult(){const C=APP.consult||{};const R=APP.research||{};if(!C.
   '<div class="card"><b>'+tr("plan")+'</b>'+(mo.action_plan||[]).map(x=>'<div class="rt"><b>'+esc(L(x.phase))+' <span class="muted">'+esc(L(x.timeframe))+'</span></b><div class="big2" style="margin-top:3px">'+esc(L(x.steps)).replace(/\n/g,"<br>")+'</div><div class="muted">KPI：'+esc(L(x.kpi))+'</div></div>').join("")+'</div>';
 }
 
-renderStatic();renderPlatforms();renderSellers();renderCompat();renderBiz();renderFaqList();refreshAIStatus();applyLang();
+renderStatic();renderPlatforms();renderSellers();renderCompat();renderBiz();renderFaqList();refreshAIStatus();applyLang();renderSpread();try{setMode(localStorage.getItem("pcf-mode")||"consumer")}catch(e){setMode("consumer")}
 </script>
 </body>
 </html>
